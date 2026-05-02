@@ -7,42 +7,23 @@
 
 **Next Super Secure Layer**
 
-NextSSL is a security-first cryptographic library designed for the post-quantum era with a revolutionary 4-layer interface architecture. It provides everything from ultra-simple one-line APIs to low-level primitives, making it suitable for both beginners and cryptography experts.
+NextSSL is a security-first cryptographic library designed for the post-quantum era. It provides simple APIs to low-level primitives, making it suitable for both beginners and cryptography experts. All APIs are exported through a single master header.
 
 ## ✨ What Makes NextSSL Different?
 
-### 🎯 Progressive Complexity - Choose Your Layer
+### 🎯 Unified Master Header API
 
-NextSSL offers **4 API layers** - start simple, go deep when needed:
+NextSSL exposes its entire public API through a single master header.
 
-1. **Layer 4 (Primary)** - Ultra-Simple Unified API
+```c
+#include "root/nextssl.h"
 
-   ```c
-   #include "primary/nextssl.h"
-   
-   nextssl_encrypt(key, plaintext, len, ciphertext, &out_len);  // Done!
-   ```
+// Initialize the library subsystems
+nextssl_init();
 
-2. **Layer 3 (Main)** - High-Level APIs
-
-   ```c
-   #include "main/aead.h"
-   
-   nextssl_aead_encrypt(key, 32, plaintext, len, ciphertext, &out_len);
-   ```
-
-3. **Layer 2 (Base)** - Category Aggregations
-
-   ```c
-   #include "base/core.h"
-   
-   nextssl_base_aead_aes256gcm_encrypt(key, nonce, plaintext, len, ...);
-   ```
-
-4. **Layer 1 (Partial)** - Low-Level Primitives (Hidden)
-   - Internal implementation details, not exposed to users
-
-**Most users never go below Layer 3.** Start with Layer 4 for maximum simplicity!
+// Use any provided API
+nextssl_aead_aes_gcm_encrypt(key, nonce, plaintext, len, ...);
+```
 
 ### 🔒 Security First
 
@@ -95,21 +76,22 @@ See **[BUILD.md](BUILD.md)** for detailed instructions, cross-compilation, and a
 ### Your First Program
 
 ```c
-#include "primary/nextssl.h"
+#include "root/nextssl.h"
 #include <stdio.h>
+#include <string.h>
 
 int main(void) {
     uint8_t hash[32];
+    size_t hash_len = sizeof(hash);
     const char *message = "Hello, NextSSL!";
     
     nextssl_init();
-    nextssl_hash((uint8_t*)message, strlen(message), hash);
+    nextssl_hash_compute("sha256", (const uint8_t*)message, strlen(message), hash, &hash_len);
     
     printf("SHA-256: ");
     for (int i = 0; i < 32; i++) printf("%02x", hash[i]);
     printf("\n");
     
-    nextssl_cleanup();
     return 0;
 }
 ```
